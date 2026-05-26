@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日文翻譯挑戰</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5ef;
+      --panel: #ffffff;
+      --ink: #23262b;
+      --muted: #6b7280;
+      --line: #ded8ca;
+      --accent: #24746b;
+      --accent-dark: #18564f;
+      --choice: #f3f8f7;
+      --shadow: 0 18px 45px rgba(35, 38, 43, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(36, 116, 107, 0.12), transparent 34%),
+        linear-gradient(315deg, rgba(180, 87, 54, 0.1), transparent 30%),
+        var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    main {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: quiz;
+    }
+
+    body.single-question main {
+      min-height: 100vh;
+      padding: 18px 0;
+    }
+
+    body.single-question header {
+      display: none;
+    }
+
+    .quiz-list.has-active {
+      min-height: calc(100vh - 36px);
+    }
+
+    .quiz-list.has-active .quiz-item:not(.is-active) {
+      display: none;
+    }
+
+    .quiz-item {
+      counter-increment: quiz;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .quiz-item.is-active {
+      min-height: calc(100vh - 36px);
+    }
+
+    .quiz-item.is-active details {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    details {
+      background: var(--panel);
+    }
+
+    summary {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 72px;
+      padding: 16px 18px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .number {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ebe5d6;
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .number::before {
+      content: attr(data-number);
+    }
+
+    .summary-title {
+      min-width: 0;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: rotate(45deg);
+      transition: transform 160ms ease;
+    }
+
+    details[open] .chevron {
+      transform: rotate(225deg);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
+      gap: 18px;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .quiz-item.is-active .content {
+      flex: 1;
+      align-content: center;
+      gap: 28px;
+      padding: 24px;
+    }
+
+    .question,
+    .answer-panel {
+      padding-top: 18px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .jp {
+      margin: 0;
+      font-size: clamp(1.16rem, 2.3vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .choices li {
+      padding: 10px 12px;
+      border: 1px solid #d7e6e2;
+      border-radius: 8px;
+      background: var(--choice);
+    }
+
+    .choice-key {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #d8ebe7;
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .answer-box {
+      min-height: 100%;
+      padding: 16px;
+      border: 1px dashed #b9c8c4;
+      border-radius: 8px;
+      background: #fbfdfc;
+    }
+
+    .quiz-item.is-active .answer-box {
+      display: flex;
+      min-height: 220px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .answer {
+      display: none;
+      margin: 12px 0 0;
+      color: var(--accent-dark);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .answer.is-visible {
+      display: block;
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: var(--accent-dark);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(36, 116, 107, 0.28);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100% - 20px, 620px);
+        padding-top: 24px;
+      }
+
+      summary {
+        grid-template-columns: 38px 1fr auto;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .number {
+        width: 38px;
+        height: 38px;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 0 14px 14px;
+      }
+
+      .quiz-item.is-active .content {
+        align-content: start;
+        gap: 12px;
+        padding: 16px 14px 18px;
+      }
+
+      .quiz-item.is-active,
+      .quiz-item.is-active details,
+      .quiz-list.has-active {
+        min-height: calc(100vh - 28px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>日文翻譯挑戰</h1>
+      <p class="subtitle">展開題目後，按下按鈕才會顯示正確答案。</p>
+    </header>
+
+    <ol class="quiz-list">
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">この曲を聞くたびに、家族を思い出す。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">この曲を聞くたびに、家族を思い出す。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>每次聽到這首歌，就會想起家人。</li>
+                <li><span class="choice-key">B</span>每次聽到這首歌，就會很想念家人。</li>
+                <li><span class="choice-key">C</span>聽了這首歌幾次之後，家人也想起來了。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">A：每次聽到這首歌，就會想起家人。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">一生懸命勉強したのに、試験に落ちてしまった。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">一生懸命勉強したのに、試験に落ちてしまった。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>拼了命勉強自己，結果在考場上昏倒了。</li>
+                <li><span class="choice-key">B</span>在性命垂危時，只要勉強撐住，就能通過試驗。</li>
+                <li><span class="choice-key">C</span>雖然很努力讀書，但考試還是落榜了。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">C：雖然很努力讀書，但考試還是落榜了。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">窓を開けたとたん、風が入ってしまった。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">窓を開けたとたん、風が入ってしまった。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>隧道的開口，有風吹進來。</li>
+                <li><span class="choice-key">B</span>窗戶一打開，風就吹進來了。</li>
+                <li><span class="choice-key">C</span>煙囪突然被打開，風就進來了。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">B：窗戶一打開，風就吹進來了。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">昨日に比べて、今日は少し寒いね。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">昨日に比べて、今日は少し寒いね。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>和昨天相比，今天有點冷。</li>
+                <li><span class="choice-key">B</span>跟昨天相比，今天不太冷呢。</li>
+                <li><span class="choice-key">C</span>昨天雖然很冷，但今天更冷呢。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">A：和昨天相比，今天有點冷。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">彼は仕事をサボった結果として、首になった。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">彼は仕事をサボった結果として、首になった。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>他因為翹班的結果，被開除了。</li>
+                <li><span class="choice-key">B</span>他去當兵，結果頭受傷了。</li>
+                <li><span class="choice-key">C</span>他把工作完成，成為了團隊的領頭羊（首領）。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">A：他因為翹班的結果，被開除了。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">最近忙しいせいか、少し疲れ気味だ。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">最近忙しいせいか、少し疲れ気味だ。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>他最近雖然忙碌，但還是沒有那麼疲累。</li>
+                <li><span class="choice-key">B</span>最近忙得很有意義，但有一點累了。</li>
+                <li><span class="choice-key">C</span>最近可能因為太忙，所以有點疲倦。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">C：最近可能因為太忙，所以有點疲倦。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">会議の途中だったが、急な電話で席を外した。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">会議の途中だったが、急な電話で席を外した。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>到會議室途中，先到外面打緊急電話。</li>
+                <li><span class="choice-key">B</span>開會途中因為緊急電話而暫時離席。</li>
+                <li><span class="choice-key">C</span>開會途中接到緊急電話，於是把地點改到外面。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">B：開會途中因為緊急電話而暫時離席。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">彼は病気か何かだろう。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">彼は病気か何かだろう。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>他生了什麼病呢？</li>
+                <li><span class="choice-key">B</span>他為什麼看起來病懨懨的呢？</li>
+                <li><span class="choice-key">C</span>他大概是生病之類的吧。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">C：他大概是生病之類的吧。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">電車が遅れたせいで、授業に間に合わなかった。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">電車が遅れたせいで、授業に間に合わなかった。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>因為電車來晚了，所以在上課中途才進教室。</li>
+                <li><span class="choice-key">B</span>因為電車誤點，所以沒趕上課。</li>
+                <li><span class="choice-key">C</span>電車雖然遲到了，但還好時間算得剛剛好。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">B：因為電車誤點，所以沒趕上課。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+
+      <li class="quiz-item">
+        <details>
+          <summary>
+            <span class="number" aria-hidden="true"></span>
+            <span class="summary-title">部屋に入ったところ、誰もいなかった。</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="content">
+            <section class="question">
+              <span class="label">題目</span>
+              <p class="jp">部屋に入ったところ、誰もいなかった。</p>
+              <ul class="choices">
+                <li><span class="choice-key">A</span>房間的入口什麼人都沒有。</li>
+                <li><span class="choice-key">B</span>進入房間後，發現裡面沒有人。</li>
+                <li><span class="choice-key">C</span>等到要進房間裡的時候，那個地方已經沒有人了。</li>
+              </ul>
+            </section>
+            <aside class="answer-panel">
+              <div class="answer-box">
+                <span class="label">答案</span>
+                <button type="button" class="reveal-answer">顯示答案</button>
+                <p class="answer">B：進入房間後，發現裡面沒有人。</p>
+              </div>
+            </aside>
+          </div>
+        </details>
+      </li>
+    </ol>
+  </main>
+
+  <script>
+    const quizList = document.querySelector(".quiz-list");
+    const quizItems = document.querySelectorAll(".quiz-item");
+    const quizDetails = document.querySelectorAll(".quiz-item details");
+
+    quizItems.forEach((item, index) => {
+      item.querySelector(".number").dataset.number = index + 1;
+    });
+
+    quizDetails.forEach((details) => {
+      details.addEventListener("toggle", () => {
+        const currentItem = details.closest(".quiz-item");
+
+        if (details.open) {
+          quizDetails.forEach((otherDetails) => {
+            if (otherDetails !== details) {
+              otherDetails.open = false;
+              otherDetails.closest(".quiz-item").classList.remove("is-active");
+            }
+          });
+
+          currentItem.classList.add("is-active");
+          quizList.classList.add("has-active");
+          document.body.classList.add("single-question");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        currentItem.classList.remove("is-active");
+
+        if (!document.querySelector(".quiz-item details[open]")) {
+          quizList.classList.remove("has-active");
+          document.body.classList.remove("single-question");
+        }
+      });
+    });
+
+    document.querySelectorAll(".reveal-answer").forEach((button) => {
+      button.addEventListener("click", () => {
+        const answer = button.nextElementSibling;
+        const isVisible = answer.classList.toggle("is-visible");
+        button.textContent = isVisible ? "隱藏答案" : "顯示答案";
+      });
+    });
+  </script>
+</body>
+</html>
